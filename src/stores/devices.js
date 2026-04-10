@@ -27,7 +27,7 @@ export const useDevicesStore = defineStore('devices', {
       this.loading = true
       this.error = null
       try {
-        this.items = await devicesService.list()
+        this.items = await devicesService.mine()
       } catch (err) {
         this.error = err.message
         this.items = []

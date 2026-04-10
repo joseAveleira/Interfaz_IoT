@@ -6,8 +6,15 @@ import http from './http'
 import { endpoints } from '@/config/api'
 
 export const devicesService = {
+  /** Lista todos los dispositivos (público) */
   async list() {
     const { data } = await http.get(endpoints.devices.list)
+    return data
+  },
+
+  /** Lista solo los dispositivos del usuario autenticado */
+  async mine() {
+    const { data } = await http.get(endpoints.devices.mine)
     return data
   },
 

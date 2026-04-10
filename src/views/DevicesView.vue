@@ -216,10 +216,7 @@ onMounted(loadDevices)
         </Column>
       </DataTable>
     </div>
-    <welcome-card
-      title="Bienvenido al panel de dispositivos"
-      subtitle="Aquí puedes gestionar todos tus dispositivos IoT"
-    />
+  
 
     <DeviceFormDialog
       v-model:visible="dialogVisible"

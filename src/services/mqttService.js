@@ -1,0 +1,205 @@
+/**
+ * Servicio MQTT para conectarse a un broker por WebSocket.
+ *
+ * ¿Por qué WebSocket?
+ *   El navegador no puede abrir conexiones TCP directas (que es lo que usa
+ *   MQTT normalmente en el puerto 1883). Por eso usamos WebSocket (ws:// o
+ *   wss://), que sí está permitido desde un navegador. El broker debe tener
+ *   habilitado el listener WebSocket (normalmente en el puerto 9001).
+ *
+ * Uso básico:
+ *   import { mqttService } from '@/services/mqttService'
+ *
+ *   // Conectar (normalmente tras el login)
+ *   mqttService.connect({ username: 'user@mail.com', password: '1234' })
+ *
+ *   // Suscribirse a un topic
+ *   mqttService.subscribe('sensores/temperatura')
+ *
+ *   // Escuchar mensajes
+ *   mqttService.onMessage((topic, payload) => {
+ *     console.log(topic, payload)
+ *   })
+ *
+ *   // Publicar
+ *   mqttService.publish('actuadores/led', JSON.stringify({ state: 'on' }))
+ *
+ *   // Desconectar (normalmente en el logout)
+ *   mqttService.disconnect()
+ */
+import mqtt from 'mqtt'
+
+// Configuración MQTT desde variables de entorno de Vite
+const BROKER_URL    = import.meta.env.VITE_MQTT_URL      || 'ws://localhost:9001'
+const MQTT_USERNAME = import.meta.env.VITE_MQTT_USERNAME  || ''
+const MQTT_PASSWORD = import.meta.env.VITE_MQTT_PASSWORD  || ''
+
+// ---- Estado interno del módulo ----
+let client = null
+let onMessageCallback = null
+let onStatusChangeCallback = null
+
+/**
+ * Conecta al broker MQTT por WebSocket.
+ * Las credenciales se leen de las variables de entorno (VITE_MQTT_USERNAME / PASSWORD).
+ */
+function connect() {
+  // Si ya hay conexión activa, la cerramos primero
+  if (client) {
+    client.end(true)
+  }
+
+  client = mqtt.connect(BROKER_URL, {
+    username: MQTT_USERNAME,
+    password: MQTT_PASSWORD,
+    // Reconexión automática: si se cae, intenta cada 5 segundos
+    reconnectPeriod: 5000,
+    // Tiempo máximo para establecer la conexión
+    connectTimeout: 10000
+  })
+
+  // ---- Eventos del cliente ----
+
+  client.on('connect', () => {
+    console.log('[MQTT] Conectado al broker:', BROKER_URL)
+    _notifyStatus('connected')
+  })
+
+  client.on('reconnect', () => {
+    console.log('[MQTT] Intentando reconectar...')
+    _notifyStatus('reconnecting')
+  })
+
+  client.on('error', (err) => {
+    console.error('[MQTT] Error:', err.message)
+    _notifyStatus('error', err.message)
+  })
+
+  client.on('offline', () => {
+    console.log('[MQTT] Desconectado del broker')
+    _notifyStatus('disconnected')
+  })
+
+  client.on('close', () => {
+    _notifyStatus('disconnected')
+  })
+
+  // Cuando llega un mensaje en un topic suscrito
+  client.on('message', (topic, messageBuffer) => {
+    // El mensaje llega como Buffer, lo convertimos a string
+    const payload = messageBuffer.toString()
+    if (onMessageCallback) {
+      onMessageCallback(topic, payload)
+    }
+  })
+}
+
+/**
+ * Cierra la conexión MQTT limpiamente.
+ */
+function disconnect() {
+  if (client) {
+    client.end(true)
+    client = null
+    console.log('[MQTT] Desconectado manualmente')
+    _notifyStatus('disconnected')
+  }
+}
+
+/**
+ * Se suscribe a un topic para recibir mensajes.
+ *
+ * @param {string} topic - por ejemplo 'sensores/+/temperatura'
+ */
+function subscribe(topic) {
+  if (!client) {
+    console.warn('[MQTT] No hay conexión activa para suscribirse')
+    return
+  }
+  client.subscribe(topic, (err) => {
+    if (err) {
+      console.error(`[MQTT] Error al suscribirse a "${topic}":`, err.message)
+    } else {
+      console.log(`[MQTT] Suscrito a: ${topic}`)
+    }
+  })
+}
+
+/**
+ * Se desuscribe de un topic.
+ *
+ * @param {string} topic
+ */
+function unsubscribe(topic) {
+  if (!client) return
+  client.unsubscribe(topic, (err) => {
+    if (err) {
+      console.error(`[MQTT] Error al desuscribirse de "${topic}":`, err.message)
+    } else {
+      console.log(`[MQTT] Desuscrito de: ${topic}`)
+    }
+  })
+}
+
+/**
+ * Publica un mensaje en un topic.
+ *
+ * @param {string} topic   - por ejemplo 'actuadores/led'
+ * @param {string} payload - el contenido a enviar (texto o JSON.stringify)
+ */
+function publish(topic, payload) {
+  if (!client) {
+    console.warn('[MQTT] No hay conexión activa para publicar')
+    return
+  }
+  client.publish(topic, payload, (err) => {
+    if (err) {
+      console.error(`[MQTT] Error al publicar en "${topic}":`, err.message)
+    }
+  })
+}
+
+/**
+ * Registra un callback que se ejecutará cada vez que llegue un mensaje.
+ *
+ * @param {Function} callback - recibe (topic: string, payload: string)
+ */
+function onMessage(callback) {
+  onMessageCallback = callback
+}
+
+/**
+ * Registra un callback que se ejecutará cuando cambie el estado de conexión.
+ * Lo usa el store de auth para mantener sincronizado `mqttStatus`.
+ *
+ * @param {Function} callback - recibe (status: string, errorMsg?: string)
+ */
+function onStatusChange(callback) {
+  onStatusChangeCallback = callback
+}
+
+/**
+ * Devuelve true si hay una conexión activa al broker.
+ */
+function isConnected() {
+  return client !== null && client.connected
+}
+
+// ---- Interno ----
+function _notifyStatus(status, errorMsg) {
+  if (onStatusChangeCallback) {
+    onStatusChangeCallback(status, errorMsg)
+  }
+}
+
+// Exportamos un objeto con todos los métodos
+export const mqttService = {
+  connect,
+  disconnect,
+  subscribe,
+  unsubscribe,
+  publish,
+  onMessage,
+  onStatusChange,
+  isConnected
+}

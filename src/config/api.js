@@ -26,6 +26,7 @@ export const endpoints = {
   },
   devices: {
     list: '/devices',
+    mine: '/devices/mine',
     detail: (id) => `/devices/${id}`,
     create: '/devices',
     update: (id) => `/devices/${id}`,

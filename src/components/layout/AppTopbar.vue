@@ -16,6 +16,23 @@ const auth = useAuthStore()
 
 const currentTitle = computed(() => route.meta.title || 'IoT Dashboard')
 
+// ---- Indicador MQTT ----
+const mqttStatusMap = {
+  connected:    { label: 'MQTT',  icon: 'pi pi-circle-fill', css: 'mqtt-on',    title: 'Conectado al broker MQTT' },
+  disconnected: { label: 'MQTT',  icon: 'pi pi-circle',      css: 'mqtt-off',   title: 'Desconectado del broker MQTT' },
+  reconnecting: { label: 'MQTT',  icon: 'pi pi-spin pi-spinner', css: 'mqtt-wait', title: 'Reconectando al broker MQTT...' },
+  error:        { label: 'MQTT',  icon: 'pi pi-exclamation-circle', css: 'mqtt-err', title: auth.mqttError || 'Error de conexión MQTT' }
+}
+
+const mqttInfo  = computed(() => mqttStatusMap[auth.mqttStatus] || mqttStatusMap.disconnected)
+const mqttLabel = computed(() => mqttInfo.value.label)
+const mqttIcon  = computed(() => mqttInfo.value.icon)
+const mqttClass = computed(() => mqttInfo.value.css)
+const mqttTitle = computed(() => {
+  if (auth.mqttStatus === 'error' && auth.mqttError) return `Error MQTT: ${auth.mqttError}`
+  return mqttInfo.value.title
+})
+
 function handleLogout() {
   auth.logout()
   router.push({ name: 'login' })
@@ -36,6 +53,12 @@ function handleLogout() {
     </div>
 
     <div class="topbar-right">
+      <!-- Indicador de conexión MQTT -->
+      <span class="mqtt-status" :class="mqttClass" :title="mqttTitle">
+        <i :class="mqttIcon"></i>
+        {{ mqttLabel }}
+      </span>
+
       <span v-if="auth.user" class="topbar-user">
         <i class="pi pi-user"></i>
         {{ auth.user.name || auth.user.email }}
@@ -87,6 +110,41 @@ function handleLogout() {
   gap: 0.5rem;
   color: #475569;
   font-size: 0.9rem;
+}
+
+.mqtt-status {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 0.25rem 0.65rem;
+  border-radius: 20px;
+  cursor: default;
+}
+
+.mqtt-on {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.mqtt-off {
+  background: #f1f5f9;
+  color: #94a3b8;
+}
+
+.mqtt-wait {
+  background: #fef9c3;
+  color: #ca8a04;
+}
+
+.mqtt-err {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.mqtt-status i {
+  font-size: 0.65rem;
 }
 
 @media (max-width: 640px) {
