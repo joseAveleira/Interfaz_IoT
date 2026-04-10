@@ -36,7 +36,7 @@ const MQTT_PASSWORD = import.meta.env.VITE_MQTT_PASSWORD  || ''
 
 // ---- Estado interno del módulo ----
 let client = null
-let onMessageCallback = null
+const messageListeners = new Set()
 let onStatusChangeCallback = null
 
 /**
@@ -85,12 +85,14 @@ function connect() {
   })
 
   // Cuando llega un mensaje en un topic suscrito
+  // Se notifica a TODOS los listeners registrados (puede haber varios componentes)
   client.on('message', (topic, messageBuffer) => {
-    // El mensaje llega como Buffer, lo convertimos a string
-    const payload = messageBuffer.toString()
-    if (onMessageCallback) {
-      onMessageCallback(topic, payload)
-    }
+    // En navegador MQTT.js entrega Uint8Array, no Buffer.
+    // .toString() en Uint8Array da "[object Uint8Array]", así que usamos TextDecoder.
+    const payload = messageBuffer instanceof Uint8Array
+      ? new TextDecoder().decode(messageBuffer)
+      : messageBuffer.toString()
+    messageListeners.forEach((cb) => cb(topic, payload))
   })
 }
 
@@ -160,12 +162,22 @@ function publish(topic, payload) {
 }
 
 /**
- * Registra un callback que se ejecutará cada vez que llegue un mensaje.
+ * Registra un listener de mensajes. Pueden registrarse varios a la vez
+ * (uno por cada componente que necesite escuchar mensajes).
+ *
+ * Devuelve una función para des-registrarlo (útil en onUnmounted).
  *
  * @param {Function} callback - recibe (topic: string, payload: string)
+ * @returns {Function} función para eliminar el listener
+ *
+ * Ejemplo:
+ *   const off = mqttService.onMessage((topic, payload) => { ... })
+ *   // Más tarde:
+ *   off()  // deja de escuchar
  */
 function onMessage(callback) {
-  onMessageCallback = callback
+  messageListeners.add(callback)
+  return () => messageListeners.delete(callback)
 }
 
 /**

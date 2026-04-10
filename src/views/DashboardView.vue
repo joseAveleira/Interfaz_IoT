@@ -11,6 +11,8 @@ import StatCard from '@/components/ui/StatCard.vue'
 import WelcomeCard from '@/components/dashboard/WelcomeCard.vue'
 import BindingDemoCard from '@/components/dashboard/BindingDemoCard.vue'
 import ParentValueCard from '@/components/dashboard/ParentValueCard.vue'
+import SalonChartCard from '@/components/dashboard/SalonChartCard.vue'
+import SalonHumChartCard from '@/components/dashboard/SalonHumChartCard.vue'
 import Card from 'primevue/card'
 import Button from 'primevue/button'
 
@@ -99,6 +101,12 @@ onMounted(() => {
       />
     </div>
 
+    <!-- Gráficas MQTT en tiempo real
+    <div class="charts-grid">
+      <SalonChartCard />
+      <SalonHumChartCard />
+    </div> -->
+
     <!-- Demo de two-way data binding
     <div class="demo-grid">
       <BindingDemoCard v-model="demoValue" />
@@ -130,6 +138,19 @@ onMounted(() => {
   display: flex;
   gap: 0.75rem;
   flex-wrap: wrap;
+}
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+@media (max-width: 768px) {
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .demo-grid {
