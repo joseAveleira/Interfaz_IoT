@@ -68,7 +68,7 @@ onMounted(loadData)
           icon="pi pi-arrow-left"
           severity="secondary"
           outlined
-          @click="router.push('/devices')"
+          @click="router.push('/userdevices')"
         />
         <Button
           label="Refrescar"

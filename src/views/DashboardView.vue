@@ -79,7 +79,7 @@ onMounted(() => {
               icon="pi pi-microchip"
               severity="secondary"
               outlined
-              @click="router.push('/devices')"
+              @click="router.push('/userdevices')"
             />
             <Button
               label="Refrescar datos"

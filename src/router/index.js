@@ -41,13 +41,13 @@ const routes = [
         meta: { title: 'Dashboard', icon: 'pi pi-home' }
       },
       {
-        path: 'devices',
+        path: 'userdevices',
         name: 'devices',
         component: DevicesView,
         meta: { title: 'Dispositivos', icon: 'pi pi-microchip' }
       },
       {
-        path: 'devices/:id/readings',
+        path: 'userdevices/:id/readings',
         name: 'device-readings',
         component: ReadingsView,
         meta: { title: 'Lecturas del dispositivo', icon: 'pi pi-chart-line' }
