@@ -5,6 +5,7 @@
  */
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useToast } from 'primevue/usetoast'
 import { useDevicesStore } from '@/stores/devices'
 import SectionHeader from '@/components/ui/SectionHeader.vue'
 import StatCard from '@/components/ui/StatCard.vue'
@@ -21,11 +22,20 @@ import Button from 'primevue/button'
 const demoValue = ref(25)
 
 const router = useRouter()
+const toast = useToast()
 const devicesStore = useDevicesStore()
 
-onMounted(() => {
+onMounted(async () => {
   if (devicesStore.items.length === 0) {
-    devicesStore.fetchAll()
+    await devicesStore.fetchAll()
+    if (devicesStore.usingFallback) {
+      toast.add({
+        severity: 'info',
+        summary: 'Mostrando todos los dispositivos',
+        detail: 'El servidor no soporta filtrado por usuario.',
+        life: 5000
+      })
+    }
   }
 })
 </script>

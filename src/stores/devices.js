@@ -11,7 +11,8 @@ export const useDevicesStore = defineStore('devices', {
   state: () => ({
     items: [],
     loading: false,
-    error: null
+    error: null,
+    usingFallback: false
   }),
 
   getters: {
@@ -26,11 +27,18 @@ export const useDevicesStore = defineStore('devices', {
     async fetchAll() {
       this.loading = true
       this.error = null
+      this.usingFallback = false
       try {
         this.items = await devicesService.mine()
       } catch (err) {
-        this.error = err.message
-        this.items = []
+        // Si /devices/mine no está disponible, usamos /devices como fallback
+        try {
+          this.items = await devicesService.list()
+          this.usingFallback = true
+        } catch (fallbackErr) {
+          this.error = fallbackErr.message
+          this.items = []
+        }
       } finally {
         this.loading = false
       }
