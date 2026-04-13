@@ -52,10 +52,11 @@ function connect() {
   client = mqtt.connect(BROKER_URL, {
     username: MQTT_USERNAME,
     password: MQTT_PASSWORD,
-    // Reconexión automática: si se cae, intenta cada 5 segundos
     reconnectPeriod: 5000,
-    // Tiempo máximo para establecer la conexión
-    connectTimeout: 10000
+    connectTimeout: 10000,
+    // Keepalive bajo para mantener la conexión viva a través de proxies
+    // (Nginx, etc.) que cortan WebSockets inactivos
+    keepalive: 30
   })
 
   // ---- Eventos del cliente ----
