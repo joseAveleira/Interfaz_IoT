@@ -53,6 +53,13 @@ async function loadDevices() {
       detail: devicesStore.error,
       life: 4000
     })
+  } else if (devicesStore.usingFallback) {
+    toast.add({
+      severity: 'info',
+      summary: 'Mostrando todos los dispositivos',
+      detail: 'El servidor no soporta filtrado por usuario. Se muestran todos los dispositivos disponibles.',
+      life: 5000
+    })
   }
 }
 
