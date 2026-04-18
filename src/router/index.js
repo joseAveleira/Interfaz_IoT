@@ -13,6 +13,7 @@ import RegisterView from '@/views/RegisterView.vue'
 import DashboardView from '@/views/DashboardView.vue'
 import DevicesView from '@/views/DevicesView.vue'
 import ReadingsView from '@/views/ReadingsView.vue'
+import VideoView from '@/views/VideoView.vue'
 import NotFoundView from '@/views/NotFoundView.vue'
 
 const routes = [
@@ -51,6 +52,12 @@ const routes = [
         name: 'device-readings',
         component: ReadingsView,
         meta: { title: 'Lecturas del dispositivo', icon: 'pi pi-chart-line' }
+      },
+      {
+        path: 'video',
+        name: 'video',
+        component: VideoView,
+        meta: { title: 'Video', icon: 'pi pi-video' }
       }
     ]
   },

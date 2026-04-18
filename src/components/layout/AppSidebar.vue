@@ -9,7 +9,8 @@ defineProps({
 
 const menu = [
   { label: 'Dashboard', icon: 'pi pi-home', to: '/dashboard' },
-  { label: 'Dispositivos', icon: 'pi pi-microchip', to: '/userdevices' }
+  { label: 'Dispositivos', icon: 'pi pi-microchip', to: '/userdevices' },
+  { label: 'Video', icon: 'pi pi-video', to: '/video' }
   // Aquí se pueden añadir más entradas: Lecturas, Actuadores, Histórico...
   // { label: 'Lecturas', icon: 'pi pi-chart-line', to: '/readings' },
 ]
