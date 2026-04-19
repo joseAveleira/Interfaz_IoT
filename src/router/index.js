@@ -14,6 +14,7 @@ import DashboardView from '@/views/DashboardView.vue'
 import DevicesView from '@/views/DevicesView.vue'
 import ReadingsView from '@/views/ReadingsView.vue'
 import VideoView from '@/views/VideoView.vue'
+import ESP32View from '@/views/ESP32View.vue'
 import NotFoundView from '@/views/NotFoundView.vue'
 
 const routes = [
@@ -58,6 +59,12 @@ const routes = [
         name: 'video',
         component: VideoView,
         meta: { title: 'Video', icon: 'pi pi-video' }
+      },
+      {
+        path: 'esp32',
+        name: 'esp32',
+        component: ESP32View,
+        meta: { title: 'Cámara ESP32', icon: 'pi pi-camera' }
       }
     ]
   },
